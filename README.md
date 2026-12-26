@@ -1,215 +1,195 @@
 # Linux Server Administration Lab
 
-A hands-on learning project focused on Linux system administration, troubleshooting, Bash scripting, and infrastructure fundamentals.
+Практический учебный проект по администрированию Linux-серверов.
 
-This repository documents practical exercises, technical documentation, and automation tasks performed in a virtual Linux server environment.
+Проект предназначен для изучения и практического освоения Linux Administration, Bash scripting, управления файловой системой, пользователями и правами доступа, а также автоматизации административных задач.
 
-The project aims to develop practical engineering skills relevant to Linux system administration, IT infrastructure, and entry-level DevOps roles.
+Основная цель — сформировать практические навыки системного администрирования Linux и продемонстрировать их в GitHub-портфолио.
 
-## Project Goals
+## Цели проекта
 
-- Practice Linux system administration in a virtual lab.
-- Develop Bash scripting and command-line skills.
-- Learn system diagnostics and troubleshooting techniques.
-- Understand Linux filesystem hierarchy and system organization.
-- Manage Linux users, groups, and file permissions.
-- Practice remote server administration using SSH.
-- Use Git and GitHub for version control and technical documentation.
-- Build foundational knowledge of networking, monitoring, and infrastructure automation.
+- Освоить основы администрирования Linux-серверов.
+- Изучить файловую систему Linux и управление дисковым пространством.
+- Научиться управлять пользователями, группами и правами доступа.
+- Автоматизировать административные задачи с помощью Bash.
+- Освоить обработку ошибок и безопасные методы написания скриптов.
+- Разрабатывать автоматические тесты для Bash-скриптов.
+- Создать воспроизводимую лабораторную среду для практики Linux Administration.
 
-## Lab Environment
-
-| Component | Configuration |
-|---|---|
-| Host OS | Linux Mint 22.3 |
-| Server OS | Ubuntu Server 24.04 LTS |
-| Virtualization | VirtualBox 7.0 |
-| Scripting | Bash |
-| Version Control | Git and GitHub |
-| Remote Administration | SSH and SCP |
-| Code Editor | Visual Studio Code |
-
-## Repository Structure
+## Структура проекта
 
 ```text
 linux-server-administration-lab/
-├── README.md
 ├── docs/
-│   ├── README.md
+│   ├── guides/
+│   │   ├── filesystem.md
+│   │   └── users-and-permissions.md
 │   ├── lab-environment.md
-│   └── guides/
-│       ├── filesystem.md
-│       └── users-and-permissions.md
+│   └── README.md
 ├── scripts/
 │   └── system-info.sh
-├── screenshots/
-└── logs/
-    └── system-report.txt
+├── tests/
+│   └── test-system-info.sh
+├── .editorconfig
+├── .gitignore
+└── README.md
 ```
 
-### Directory Overview
+## Реализованные возможности
 
-- `docs/` — technical documentation and practical guides.
-- `docs/guides/` — Linux system administration guides.
-- `scripts/` — Bash scripts for system administration and diagnostics.
-- `screenshots/` — screenshots documenting practical lab exercises.
-- `logs/` — generated diagnostic reports.
+### 1. Сбор системной информации
 
-## Documentation
+Скрипт: `scripts/system-info.sh`
 
-Technical documentation is available in the [`docs/`](docs/README.md) directory.
+Bash-скрипт для автоматического сбора базовой информации о Linux-системе и формирования системного отчёта.
 
-- [Documentation Index](docs/README.md) — documentation overview and navigation.
-- [Lab Environment](docs/lab-environment.md) — laboratory hardware, operating systems, virtualization, and development tools.
-- [Linux Filesystem Administration](docs/guides/filesystem.md) — filesystem hierarchy, FHS, system directories, and UsrMerge.
-- [Linux Users and Permissions](docs/guides/users-and-permissions.md) — user and group management, file ownership, permissions, ACL, and sudo privileges.
+Собираемая информация:
 
-## Implemented
+- Hostname — имя компьютера.
+- Operating System — операционная система.
+- Kernel Version — версия ядра Linux.
+- Uptime — время работы системы.
+- Current User — текущий пользователь.
+- Disk Usage — использование дискового пространства.
+- Memory Usage — использование оперативной памяти.
 
-### 1. System Information Script
+#### Использование
 
-**File:** `scripts/system-info.sh`
+Просмотр справки:
 
-A Bash script that collects basic system information and generates a diagnostic report.
+```bash
+./scripts/system-info.sh --help
+```
 
-The report includes:
-
-- Hostname
-- Operating system
-- Kernel version
-- System uptime
-- Current user
-- Root filesystem usage
-- Memory and swap usage
-
-#### Usage
-
-Run from the repository root:
+Создание отчёта по умолчанию:
 
 ```bash
 ./scripts/system-info.sh
 ```
 
-By default, the report is saved to:
+Путь сохранения отчёта по умолчанию:
 
 ```text
 logs/system-report.txt
 ```
 
-Display command-line help:
-
-```bash
-./scripts/system-info.sh --help
-```
-
-Save the report to a custom path:
+Указание собственного пути сохранения:
 
 ```bash
 ./scripts/system-info.sh --output /tmp/system-report.txt
 ```
 
-#### Validation and Error Handling
+### 2. Надёжность Bash-скрипта
 
-The script includes:
+В реализации используются:
 
-- Command-line argument validation.
-- Error handling for unknown options.
-- Validation of required output paths.
-- Checks for non-existent output directories.
-- Temporary-file handling to avoid leaving partially written reports if report generation fails.
+- Строгий режим Bash: `set -euo pipefail`.
+- Проверка аргументов командной строки.
+- Обработка ошибок и информативные коды возврата.
+- Автоматическое создание стандартной директории `logs/`.
+- Управление временными файлами.
+- Очистка временных файлов с помощью `trap`.
+- Атомарная замена системного отчёта с помощью `mv`.
+- Сохранение существующего отчёта при ошибке генерации нового.
 
-The script collects diagnostic information and generates reports. It does not modify system configuration.
+### 3. Автоматическое тестирование
 
-#### Basic Checks
+Тестовый файл:
 
-Check Bash syntax:
-
-```bash
-bash -n scripts/system-info.sh
+```text
+tests/test-system-info.sh
 ```
 
-Run the help option:
+Автоматические тесты проверяют:
+
+- Работу параметра `--help`.
+- Обработку неизвестных аргументов.
+- Отсутствие и пустое значение параметра `--output`.
+- Повторное использование `--output`.
+- Обработку несуществующих директорий.
+- Обработку ситуации, когда вместо файла указана директория.
+- Создание отчёта по пользовательскому пути.
+- Наличие обязательных разделов отчёта.
+- Создание отчёта по умолчанию.
+- Удаление временных файлов.
+- Обработку ошибок системных команд.
+- Сохранение существующего отчёта при ошибке генерации.
+
+Тестирование выполняется в изолированной временной копии проекта. Это предотвращает изменение рабочих файлов репозитория во время выполнения тестов.
+
+#### Запуск тестов
 
 ```bash
-./scripts/system-info.sh --help
+./tests/test-system-info.sh
 ```
 
-Generate a report:
+Последний подтверждённый результат:
 
-```bash
-./scripts/system-info.sh --output /tmp/system-report.txt
+```text
+Passed: 27
+Failed: 0
+Total:  27
+RESULT: PASSED
 ```
 
-Inspect the generated report:
+## Документация
 
-```bash
-cat /tmp/system-report.txt
-```
+В директории `docs/` размещены практические руководства по администрированию Linux.
 
-### 2. Linux Filesystem Administration
+| Документ | Содержание |
+|---|---|
+| `docs/lab-environment.md` | Настройка лабораторной среды |
+| `docs/guides/filesystem.md` | Файловая система Linux и операции с файлами |
+| `docs/guides/users-and-permissions.md` | Управление пользователями, группами и правами доступа |
 
-**File:** `docs/guides/filesystem.md`
+## Используемые технологии
 
-Technical documentation covering the Linux filesystem hierarchy and its practical examination in Ubuntu Server.
+- Linux
+- Bash
+- GNU Coreutils
+- Git
+- Markdown
+- Автоматическое тестирование Bash-скриптов
 
-Topics include:
+## Среда разработки
 
-- Filesystem Hierarchy Standard (FHS).
-- Main Linux system directories.
-- Directories relevant to system administration and DevOps.
-- Practical examination of the root filesystem.
-- Symbolic links and the UsrMerge mechanism.
-- Basic filesystem inspection commands.
+Проект разрабатывается и тестируется в Linux.
 
-### 3. Linux Users and Permissions
+Для выполнения скриптов используются Bash и стандартные системные утилиты Linux.
 
-**File:** `docs/guides/users-and-permissions.md`
+## Статус проекта
 
-Technical documentation based on practical user and permission management exercises in Ubuntu Server.
+| Компонент | Статус |
+|---|---|
+| Настройка Git-репозитория | Завершено |
+| Документация Linux | В работе |
+| Скрипт сбора системной информации | Реализован |
+| Автоматические Bash-тесты | Реализованы |
+| Статический анализ ShellCheck | Ожидает проверки |
+| Форматирование shfmt | Ожидает проверки |
+| GitHub Actions CI | Ожидает реализации |
+| Документация Troubleshooting | Ожидает реализации |
+| Финальный аудит репозитория | Ожидает выполнения |
 
-Topics include:
+## Инженерные принципы
 
-- Linux users and groups.
-- File ownership and permissions.
-- Access Control Lists (ACL).
-- ACL masks and effective permissions.
-- Directory permissions and file deletion.
-- Sudo privileges.
-- Access-control troubleshooting.
+При разработке проекта применяются следующие принципы:
 
-## Progress
+1. **Безопасность (Safety)** — минимизация риска изменения системной конфигурации.
+2. **Изоляция (Isolation)** — выполнение автоматических тестов во временных директориях.
+3. **Надёжность (Reliability)** — проверка входных параметров и обработка ошибок.
+4. **Сопровождаемость (Maintainability)** — структурированный и читаемый Bash-код.
+5. **Воспроизводимость (Reproducibility)** — документирование команд и ожидаемых результатов.
+6. **Проверяемость (Verification)** — подтверждение корректности реализации автоматическими тестами.
 
-- [x] Initialized a Git repository and published it to GitHub.
-- [x] Created and tested a Bash system information script.
-- [x] Configured script execution permissions.
-- [x] Implemented diagnostic report generation and custom output paths.
-- [x] Added command-line argument validation.
-- [x] Implemented temporary-file handling.
-- [x] Created the Linux administration documentation structure.
-- [x] Documented the laboratory environment.
-- [x] Added the Linux filesystem administration guide.
-- [x] Added the Linux users and permissions guide.
-- [ ] Expand Linux administration documentation with practical guides.
-- [ ] Develop practical Linux troubleshooting exercises.
-- [ ] Document troubleshooting procedures and verified solutions.
+## Примечание
 
-## Next Steps
+Это личный учебный проект, предназначенный для практического освоения администрирования Linux.
 
-Planned areas of study and development include:
+Репозиторий демонстрирует выполнение лабораторных работ, написание Bash-скриптов и применение практик автоматизированного тестирования.
 
-- Linux users, groups, and permissions troubleshooting.
-- Processes and systemd services.
-- Disk and filesystem administration.
-- Filesystem mounting and `/etc/fstab`.
-- Network configuration and troubleshooting.
-- System logs and `journalctl`.
-- System monitoring and resource analysis.
-- Bash scripting and automation fundamentals.
+Проект не заявляет о наличии опыта администрирования production-инфраструктуры.
 
-## Purpose
+## Автор
 
-This repository is an ongoing practical learning project demonstrating the development of skills in Linux system administration, Bash scripting, troubleshooting, and Git-based workflows.
-
-It serves as a technical portfolio of practical laboratory exercises, documented troubleshooting procedures, and system administration knowledge while preparing for Linux administration and DevOps engineering opportunities.
-
-The project will evolve as new technologies and administration practices are studied, implemented, tested, and documented.
+**Artem**
